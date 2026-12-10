@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "en": {
+      "Alle Startpässe liegen vor.": "All start passes received.",
+      "Alle Startpässe sind da — die Startliste ist vollständig.": "All start passes received — the start list is complete.",
+      "Alle Startpässe sind da — zuletzt nachgemeldet: {0}.": "All start passes received — last late registration: {0}.",
+      "Familie nachmelden": "Add family (late registration)",
+      "Heute nachgemeldet": "Late registrations today",
+      "Keine Kinder in dieser Auswahl.": "No children in this selection.",
+      "Kind hinzufügen": "Add child",
+      "Kind oder Elternteil suchen": "Search child or parent",
+      "Kinder angemeldet": "Children registered",
+      "Nachtragen": "Add",
+      "Noch keine Anmeldungen — teile den Link zur Online-Anmeldung mit den Eltern.": "No registrations yet — share the online registration link with the parents.",
+      "Noch keine Nachmeldung heute.": "No late registrations today yet.",
+      "Ohne Startpass": "No start pass",
+      "Ohne Strecke": "No course",
+      "Sobald sich Familien anmelden, erscheint hier die Startliste je Strecke. Teile den Link oder den QR-Code mit den Eltern.": "Once families register, the start list by course will appear here. Share the link or QR code with the parents.",
+      "Startpass fehlt": "Start pass missing",
+      "Startpass für {0} wird nachgetragen": "Adding start pass for {0}",
+      "Startpass liegt vor": "Start pass received",
+      "Startpass nachtragen": "Add start pass",
+      "{0} Jahre": "{0} years",
+      "{0} fehlen noch die Startpässe.": "{0} still need start passes.",
+      "{0} fehlt noch der Startpass.": "{0} still needs a start pass.",
+      "{0} ohne Startpass — zuerst gelistet": "{0} without start pass — listed first"
+    }
+  },
+  "v": 1
+}

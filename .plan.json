@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Eltern melden ihre Kinder für den Familienlauf online ohne Login an: ein Formular mit den Elterndaten samt Pflicht-Einwilligung zum Datenschutz und ein bis fünf Kindern mit Vorname, Nachname, Geburtsdatum, Strecke (400 m, 1 km, 2,5 km) und Foto des Startpasses. Bei Jugendlichen ab 14 kann eine eigene E-Mail-Adresse angegeben werden, sie wird nur gespeichert, wenn der Haken des Kindes gesetzt ist. Wer den Startpass noch nicht hat, lädt ihn später hoch. Am Lauftag nehmen Vereinsmitarbeiter Nachmeldungen im Vereinsheim auf der Plattform auf, und im Überblick sieht der Verein alle Anmeldungen und fehlenden Startpässe.",
+    "outside_users": [
+      {
+        "who": "Eltern",
+        "does": "melden sich und ein bis fünf Kinder an und laden das Startpass-Foto hoch, auch nachträglich"
+      }
+    ],
+    "roles": [
+      "Vereinsmitarbeiter (Organisation, Nachmeldung am Lauftag)",
+      "Eltern (ohne Login)"
+    ],
+    "main_tasks": [
+      "Online-Anmeldung von Familien mit ein bis fünf Kindern",
+      "Startpass später nachreichen",
+      "Nachmeldung am Lauftag vor Ort",
+      "Fehlende Startpässe im Blick behalten"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Vereinsmitarbeiter (Organisation, Nachmeldung am Lauftag)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "anmeldung_der_eltern",
+          "angemeldete_kinder"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "familie-nachmelden",
+      "label": {
+        "de": "Familie nachmelden",
+        "en": "Register a family on site"
+      },
+      "description": "Am Lauftag legt ein Vereinsmitarbeiter im Vereinsheim die Eltern und mehrere Kinder in einem Zug an.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anmeldung_der_eltern",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "eltern_vorname": "user",
+            "eltern_nachname": "user",
+            "eltern_email": "user",
+            "eltern_handy": "user",
+            "datenschutz": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "angemeldete_kinder",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "anmeldung": "picked",
+            "kind_vorname": "user",
+            "kind_nachname": "user",
+            "geburtsdatum": "user",
+            "strecke": "user",
+            "startpass": "user",
+            "einwilligung_kind_email": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [
+        "angemeldete_kinder.einwilligung_kind_email"
+      ],
+      "brief": "# Flow `familie-nachmelden` — Familie nachmelden\nAm Lauftag legt ein Vereinsmitarbeiter im Vereinsheim die Eltern und mehrere Kinder in einem Zug an.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFamilieNachmeldenFlow } from '@/lib/journey/flows/FamilieNachmelden';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: anmeldung), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Elterndaten mit Name, E-Mail, Handynummer und Datenschutz-Einwilligung erfassen\n2. Ein bis fünf Kinder mit Vorname, Nachname, Geburtsdatum und Strecke erfassen\n3. Optional Foto des Startpasses je Kind hochladen\n4. Optional eigene E-Mail-Adresse des Jugendlichen eintragen, nur mit Haken des Kindes\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `anmeldung_der_eltern`:\n    - `eltern_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `eltern_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `eltern_email`: the user enters it (bind it through the layer: form.field/…)\n    - `eltern_handy`: the user enters it (bind it through the layer: form.field/…)\n    - `datenschutz`: the user enters it (bind it through the layer: form.field/…)\n- creates `angemeldete_kinder` — SEVERAL per run: `flow.lists.angemeldete_kinder` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.angemeldete_kinder}>` on their own step; the plan creates one record per entry:\n    - `anmeldung`: from the record the user picks in this flow\n    - `kind_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `kind_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `geburtsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `strecke`: the user enters it (bind it through the layer: form.field/…)\n    - `startpass`: the user enters it (bind it through the layer: form.field/…)\n    - `einwilligung_kind_email`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `kind-email-bereinigen` → `kind_email` cannot be built without it\n\n## Success page\n- shows: `anmeldung_der_eltern.eltern_nachname`, `angemeldete_kinder.kind_vorname`\n- next flows to offer: `startpass-nachreichen`\n\n## Never write these — another flow or a tool owns them\n- `angemeldete_kinder.kind_email` (owner: tool `kind-email-bereinigen`)\n"
+    },
+    {
+      "slug": "startpass-nachreichen",
+      "label": {
+        "de": "Startpass nachtragen",
+        "en": "Add start pass photo"
+      },
+      "description": "Ein Vereinsmitarbeiter lädt das Foto des Startpasses für ein Kind nach, das noch keines hat.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "angemeldete_kinder",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "startpass": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `startpass-nachreichen` — Startpass nachtragen\nEin Vereinsmitarbeiter lädt das Foto des Startpasses für ein Kind nach, das noch keines hat.\n\n## Your hook — import it, never rebuild what it owns\n`import { useStartpassNachreichenFlow } from '@/lib/journey/flows/StartpassNachreichen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `angemeldete_kinder`: `{...flow.picks.angemeldete_kinder.select} {...flow.pick('angemeldete_kinder')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Kind ohne Startpass-Foto auswählen\n2. Foto des Startpasses hochladen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `angemeldete_kinder`:\n    - `startpass`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `angemeldete_kinder` columns kind_vorname, kind_nachname, strecke, anmeldung\n\n## Success page\n- shows: `angemeldete_kinder.startpass`\n\n## Never write these — another flow or a tool owns them\n- `anmeldung_der_eltern.eltern_vorname` (owner: intent `familie-nachmelden`)\n- `anmeldung_der_eltern.eltern_nachname` (owner: intent `familie-nachmelden`)\n- `anmeldung_der_eltern.eltern_email` (owner: intent `familie-nachmelden`)\n- `anmeldung_der_eltern.eltern_handy` (owner: intent `familie-nachmelden`)\n- `anmeldung_der_eltern.datenschutz` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.anmeldung` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.kind_vorname` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.kind_nachname` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.geburtsdatum` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.strecke` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.einwilligung_kind_email` (owner: intent `familie-nachmelden`)\n- `angemeldete_kinder.kind_email` (owner: tool `kind-email-bereinigen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "familienlauf-anmeldung",
+      "purpose": "Eltern ohne Login melden sich und ein bis fünf Kinder in einem Formular an: Name, E-Mail, Handynummer und Datenschutz-Einwilligung (Pflicht). Pro Kind gibt es Vorname, Nachname, Geburtsdatum, Strecke und das Foto des Startpasses (höchstens 5 MB). Das Foto darf später nachgereicht werden. Bei Kindern ab 14 Jahren erscheint der Haken für die eigene E-Mail-Adresse, und die Adresse wird nur abgefragt, wenn der Haken gesetzt ist.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [],
+      "creates": [
+        {
+          "entity": "anmeldung_der_eltern",
+          "fields": {
+            "eltern_vorname": "user",
+            "eltern_nachname": "user",
+            "eltern_email": "user",
+            "eltern_handy": "user",
+            "datenschutz": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        },
+        {
+          "entity": "angemeldete_kinder",
+          "fields": {
+            "anmeldung": "picked",
+            "kind_vorname": "user",
+            "kind_nachname": "user",
+            "geburtsdatum": "user",
+            "strecke": "user",
+            "startpass": "user",
+            "einwilligung_kind_email": "user",
+            "kind_email": "user"
+          },
+          "fixed": {},
+          "multiple": true,
+          "show_when": [
+            {
+              "field": "einwilligung_kind_email",
+              "when": "geburtsdatum",
+              "values": [
+                "14"
+              ],
+              "op": "gte",
+              "required": false,
+              "unheld": ""
+            },
+            {
+              "field": "kind_email",
+              "when": "einwilligung_kind_email",
+              "values": [
+                "true"
+              ],
+              "op": "in",
+              "required": true,
+              "unheld": ""
+            }
+          ],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "anmeldung_der_eltern",
+        "fields": [
+          {
+            "key": "eltern_vorname",
+            "required": true
+          },
+          {
+            "key": "eltern_nachname",
+            "required": true
+          },
+          {
+            "key": "eltern_email",
+            "required": true
+          },
+          {
+            "key": "eltern_handy",
+            "required": true
+          },
+          {
+            "key": "datenschutz",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": null,
+        "subject": null,
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {},
+        "unheld": [
+          {
+            "id": "c-startpass-max-5mb",
+            "kind": "custom",
+            "why": "the page does not check this rule before sending"
+          }
+        ],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": {
+          "entity": "angemeldete_kinder",
+          "fields": [
+            {
+              "key": "kind_vorname",
+              "required": true
+            },
+            {
+              "key": "kind_nachname",
+              "required": true
+            },
+            {
+              "key": "geburtsdatum",
+              "required": true
+            },
+            {
+              "key": "strecke",
+              "required": true
+            },
+            {
+              "key": "startpass",
+              "required": false
+            },
+            {
+              "key": "einwilligung_kind_email",
+              "required": false,
+              "when": {
+                "field": "geburtsdatum",
+                "values": [
+                  "14"
+                ],
+                "op": "gte"
+              }
+            },
+            {
+              "key": "kind_email",
+              "required": true,
+              "when": {
+                "field": "einwilligung_kind_email",
+                "values": [
+                  "true"
+                ],
+                "op": "in"
+              }
+            }
+          ],
+          "systemFields": [],
+          "deviceFields": [],
+          "keyField": null,
+          "ref": "anmeldung"
+        },
+        "previews": [],
+        "overview": null,
+        "choices": [
+          {
+            "id": "cap:children",
+            "on": {
+              "part": "children",
+              "field": null
+            },
+            "source": {
+              "kind": "keys",
+              "fields": []
+            },
+            "taken": null,
+            "max": {
+              "each": null,
+              "stock": null,
+              "perSend": 5
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `familienlauf-anmeldung` — you draw its view\nEltern ohne Login melden sich und ein bis fünf Kinder in einem Formular an: Name, E-Mail, Handynummer und Datenschutz-Einwilligung (Pflicht). Pro Kind gibt es Vorname, Nachname, Geburtsdatum, Strecke und das Foto des Startpasses (höchstens 5 MB). Das Foto darf später nachgereicht werden. Bei Kindern ab 14 Jahren erscheint der Haken für die eigene E-Mail-Adresse, und die Adresse wird nur abgefragt, wenn der Haken gesetzt ist.\n\n## The owner's words (read for what the page should feel and say — the plan above decides what it DOES)\n> Beim Familienlauf unseres Leichtathletikvereins melden Eltern ihre Kinder online an, ein bis fünf Kinder pro Familie in einem Formular. Vom Elternteil brauchen wir Name, E-Mail, Handy und die Einwilligung zum Datenschutz (Pflicht). Pro Kind: Vorname, Nachname, Geburtsdatum, Strecke (400 m, 1 km, 2,5 km), ein Foto des Startpasses (Pflicht, höchstens 5 MB) und – bei Jugendlichen ab 14 – eine eigene E-Mail-Adresse für die Startunterlagen, die wir nur speichern dürfen, wenn dafür ein Haken beim Kind gesetzt ist. Wer den Startpass noch nicht hat, soll ihn später hochladen können. Am Lauftag melden viele Familien vor Ort im Vereinsheim nach, alle im selben WLAN. Eine Bestätigungsmail an die Eltern wäre schön.\n\n## Your hook — everything the page DOES is in it\n`import { useFamilienlaufAnmeldungPage } from '@/lib/journey/pages/FamilienlaufAnmeldung';` then `const page = useFamilienlaufAnmeldungPage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/FamilienlaufAnmeldungView.tsx` with `export default function FamilienlaufAnmeldungView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`FamilienlaufAnmeldungPage` and the view models it returns).\n- The reference: `src/components/public/DesignedEntry.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · empty (nothing to choose) · open · sent — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.entry` — the shown record, the visitor's input (`page.entry.form`, its wizard and picks), the send, what was sent, the entries so far.\n\n## What the visitor fills — `anmeldung_der_eltern`, through `page.entry`\n- `eltern_vorname` „Vorname“ (required): `<Bound form={page.entry.form} name=… />`\n- `eltern_nachname` „Nachname“ (required): `<Bound form={page.entry.form} name=… />`\n- `eltern_email` „E-Mail-Adresse“ (required): `<Bound form={page.entry.form} name=… />`\n- `eltern_handy` „Handynummer“ (required): `<Bound form={page.entry.form} name=… />`\n- `datenschutz` „Ich willige in die Verarbeitung meiner Daten und der Daten meiner Kinder gemäß Datenschutzerklärung ein.“ (required): `<Bound form={page.entry.form} name=… />`\n- A field with a custom part (`page.entry.fieldBlock(key)`) and every `page.entry.displayBlocks` entry are drawn through `<CustomSlot>` exactly as the reference does — never redrawn by hand.\n\n## Built like a flow page — steps, „Prüfen“, the sent screen\n- `page.entry.wizard` is set: `steps` (the fields of each input step), `step`, `go(n)`, `check()`, `pickStep`, `kinds`, `draftKey`, `review`. Draw it like a flow page — the reference's wizard branch is the pattern to copy:\n  - `<IntentWizardShell currentStep={wizard.step} onStepChange={wizard.go} forms={[page.entry.form]} draftKey={wizard.draftKey}>` with ONE `<WizardStep label=…>` per `wizard.steps` entry, in that order — never a step of your own, never one under a condition;\n  - each input step: its fields, then `<StepNav onNext={wizard.check} />` (the record to pick on `wizard.pickStep`);\n  - `wizard.kinds[i]` says WHOSE fields step i asks: 'main' → `page.entry.form`; 'parent' → `page.entry.parent.form` (title `page.entry.parent.label`); 'children' / 'also' → `page.entry.children` / `page.entry.also`, drawn exactly as the reference draws them. A step drawn with another record's form is empty and its „Weiter“ refuses — the visitor is stuck;\n  - then the `<WizardStep label=\"Prüfen\">` with `<SummaryStep forms={[page.entry.form]} submit={page.entry.submit} variants={[{ id: 'send', label: …, confirm: () => page.entry.send() }]} />` — the send is only there;\n  - `page.state === 'sent'`: the success screen (`data-journey-success`, what was sent from `page.entry.sent`, `page.entry.another()` as a small second button `data-journey-again`) — the form is gone.\n- Never one flat form with every field: check-public and render-smoke refuse it.\n- The plan's steps (the hook holds them in this order):\n  1. „Eltern“: `eltern_vorname`, `eltern_nachname`\n  2. „Kontakt“: `eltern_email`, `eltern_handy`\n  3. „Datenschutz“: `datenschutz`\n- Next to the send button: `page.entry.blocked` (why the send stopped where no field says it) and `page.entry.submit.error` — each in a `role=\"alert\"` paragraph. A send that stops says why.\n\n- Step titles: `page.stepTitles[n - 1]` for input step n — as the `<WizardStep label>` (the shell draws it as the step's heading: no heading of your own, V2 on 0.0.680 showed every title twice) and on the „Weiter“ that leads to it; never „Schritt n“ where a title is given (V2 on 0.0.678).\n\n## The planned words — use them as they stand\n- These are the texts the plan decided for this page; where one is given, it is the text (translate nothing, add no second sentence that says the same):\n- above the heading: „Familienlauf – wir freuen uns auf euch“\n- the lead under the heading: „Meldet euch und eure Kinder in einem Formular an, ein bis fünf Kinder pro Familie.“\n- the sentence above the form: „Wer meldet die Familie an?“\n- the send button: „Familie anmelden“\n- the thanks after the send: „Danke, ihr seid angemeldet!“\n- the button for another entry: „Weitere Familie anmelden“\n- label of `eltern_vorname`: „Vorname“\n- label of `eltern_nachname`: „Nachname“\n- label of `eltern_email`: „E-Mail-Adresse“\n- label of `eltern_handy`: „Handynummer“\n- label of `datenschutz`: „Ich willige in die Verarbeitung meiner Daten und der Daten meiner Kinder gemäß Datenschutzerklärung ein.“\n- placeholder of `eltern_vorname`: „Vorname des Elternteils“\n- placeholder of `eltern_nachname`: „Nachname des Elternteils“\n- placeholder of `eltern_email`: „name@beispiel.de“\n- placeholder of `eltern_handy`: „z. B. 0171 1234567“\n\n## Rules\n- Say nothing the page does not hold: no promise (a reply, a confirmation mail, a callback, a deadline), no claim about availability, prices or rules unless it comes from the hook's data or a control the visitor sees. Wrong: „Wir melden uns innerhalb von 24 Stunden.“ Right: the planned thanks, or what `page.entry.sent` shows.\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every control a thumb presses — button, chip, radio, checkbox, stepper, a map's own controls — has a label and a hit area of at least 44 × 44 px (`min-h-11 min-w-11`); a 28 px radio is a miss on a phone.\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/FamilienlaufAnmeldungView.tsx` must print `check-staging: OK`.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "kind-email-bereinigen",
+      "purpose": "Läuft beim Anlegen eines Kindes. Ist der Haken für die Speicherung der eigenen E-Mail-Adresse nicht gesetzt, wird die E-Mail-Adresse des Jugendlichen geleert, damit sie nicht gespeichert bleibt."
+    },
+    {
+      "id": "fehlende-startpaesse-melden",
+      "purpose": "Sendet täglich eine einzige Übersichtsmail an das Team mit allen Kindern, bei denen das Foto des Startpasses noch fehlt. Schreibt keine Daten."
+    },
+    {
+      "id": "anmeldung-der-eltern-einwilligung-pruefen",
+      "purpose": "Leert die E-Mail in anmeldung_der_eltern, wenn „Ich willige in die Verarbeitung meiner Daten und der Daten meiner Kinder gemäß Datenschutzerklärung ein.“ nicht gesetzt ist (Datenschutz)"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Am Lauftag vor Ort nachmelden im Vereinsheim",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Liste aller Anmeldungen und Kinder pro Strecke",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "anmeldung_der_eltern": {
+      "eltern_vorname": "intent:familie-nachmelden",
+      "eltern_nachname": "intent:familie-nachmelden",
+      "eltern_email": "intent:familie-nachmelden",
+      "eltern_handy": "intent:familie-nachmelden",
+      "datenschutz": "intent:familie-nachmelden"
+    },
+    "angemeldete_kinder": {
+      "anmeldung": "intent:familie-nachmelden",
+      "kind_vorname": "intent:familie-nachmelden",
+      "kind_nachname": "intent:familie-nachmelden",
+      "geburtsdatum": "intent:familie-nachmelden",
+      "strecke": "intent:familie-nachmelden",
+      "startpass": "intent:startpass-nachreichen",
+      "einwilligung_kind_email": "intent:familie-nachmelden",
+      "kind_email": "tool:kind-email-bereinigen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Anzahl Anmeldungen und angemeldeter Kinder",
+      "Kinder je Strecke",
+      "Kinder ohne Foto des Startpasses",
+      "Nachmeldungen am Lauftag"
+    ],
+    "hints": [
+      "Kinder ohne Startpass zuerst anzeigen",
+      "Startliste nach Strecke gruppieren"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

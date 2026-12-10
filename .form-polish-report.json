@@ -1,0 +1,16 @@
+{
+  "entities": {
+    "Anmeldung der Eltern": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten der Eltern ohne numerische Felder, daher keine Formeln und keine Standardwerte (Einwilligung muss bewusst gegeben werden)."
+    },
+    "Angemeldete Kinder": {
+      "placeholders_set": 5,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da das Formular nur Stammdaten ohne numerische Felder oder Datumspaare enthält."
+    }
+  }
+}
