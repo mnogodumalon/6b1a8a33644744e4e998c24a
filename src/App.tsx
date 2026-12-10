@@ -23,6 +23,9 @@ const ToolsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ defaul
 const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FilesPage })));
 const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
 // <custom:imports>
+const IntentFamilieNachmeldenPage = lazy(() => import('@/pages/intents/FamilieNachmeldenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentStartpassNachreichenPage = lazy(() => import('@/pages/intents/StartpassNachreichenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -118,6 +121,8 @@ export default function App() {
                 <Route path="dateien/:appId/:identifier" element={<FilesPage />} />
                 <Route path="oeffentliche-seiten" element={<PublicPagesPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/familie-nachmelden" element={<Suspense fallback={<DashboardSkeleton />}><IntentFamilieNachmeldenPage /></Suspense>} />
+                <Route path="intents/startpass-nachreichen" element={<Suspense fallback={<DashboardSkeleton />}><IntentStartpassNachreichenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}

@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconUsersPlus, IconCameraPlus } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,8 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/familie-nachmelden', label: { de: 'Familie nachmelden', en: 'Register a family on site' }, icon: IconUsersPlus, description: 'Am Lauftag legt ein Vereinsmitarbeiter im Vereinsheim die Eltern und mehrere Kinder in einem Zug an.' },
+  { path: '/intents/startpass-nachreichen', label: { de: 'Startpass nachtragen', en: 'Add start pass photo' }, icon: IconCameraPlus, description: 'Ein Vereinsmitarbeiter lädt das Foto des Startpasses für ein Kind nach, das noch keines hat.' },
   // </custom:intents>
 ];
 
@@ -52,7 +55,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

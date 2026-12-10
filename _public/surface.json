@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "familienlauf-anmeldung",
+      "component": "FamilienlaufAnmeldungView",
+      "title": "Anmeldung zum Familienlauf",
+      "endpoints": [
+        {
+          "entity": "anmeldung_der_eltern",
+          "op": "create",
+          "fields": [
+            "eltern_vorname",
+            "eltern_nachname",
+            "eltern_email",
+            "eltern_handy",
+            "datenschutz"
+          ],
+          "main": true,
+          "typed": [
+            "eltern_vorname",
+            "eltern_email",
+            "eltern_handy",
+            "datenschutz"
+          ]
+        },
+        {
+          "entity": "angemeldete_kinder",
+          "op": "create",
+          "fields": [
+            "anmeldung",
+            "kind_vorname",
+            "kind_nachname",
+            "geburtsdatum",
+            "strecke",
+            "startpass",
+            "einwilligung_kind_email",
+            "kind_email"
+          ],
+          "typed": [
+            "kind_vorname",
+            "geburtsdatum",
+            "strecke",
+            "startpass",
+            "einwilligung_kind_email",
+            "kind_email"
+          ]
+        }
+      ]
+    }
+  ]
+}
